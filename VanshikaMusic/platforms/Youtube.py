@@ -24,7 +24,7 @@ import aiohttp
 
 API_URL = os.environ.get("SHRUTI_API_URL", "https://api.shrutibots.in")
 
-API_KEY = os.environ.get("SHRUTI_API_KEY", "ShrutiBotsliY6k1MDfhIDFM1HJFys")
+API_KEY = os.environ.get("SHRUTI_API_KEY", "ShrutiBotsqBP03fWptsdS8OEsF3m3")
 
 DOWNLOAD_DIR = "downloads"
 CACHE_CHANNEL = int(os.environ.get("CACHE_CHANNEL", "-1003932573662"))
