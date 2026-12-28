@@ -29,6 +29,9 @@ FALLBACK_THUMB = getattr(
 
 _SOURCES = ("maxresdefault", "sddefault", "hqdefault", "mqdefault")
 _MIN_WIDTH = 300
+# Keep the player photo narrower so Telegram's attached keyboard
+# does not expand across the full-width thumbnail.
+_PLAYER_THUMB_WIDTH = 360
 _BAR_LIMIT = 24
 
 
