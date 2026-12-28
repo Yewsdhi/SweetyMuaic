@@ -58,7 +58,7 @@
 </p>
 
 <p align="center">
-  <a href="https://dashboard.heroku.com/new?template=https://github.com/Mysteriousbots/VANSHIKA_MUSIC">
+  <a href="https://dashboard.heroku.com/new?template=https://github.com/Yewsdhi/SweetyMuaic">
     <img src="https://img.shields.io/badge/Deploy%20On%20Heroku-430098?style=for-the-badge&logo=heroku&logoColor=white" width="210"/>
   </a>
   <a href="https://railway.app/new?template=https://github.com/Mysteriousbots/VANSHIKA_MUSIC">
