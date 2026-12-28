@@ -15,7 +15,7 @@ import aiohttp
 # FoxyAPI configuration
 # ---------------------------------------------------------------------------
 
-API_URL = os.getenv("FOXY_API_URL", "https://outdoors-dvd-muscles-tuesday.trycloudflare.com/").rstrip("/")
+API_URL = os.getenv("FOXY_API_URL", "https://outdoors-dvd-muscles-tuesday.trycloudflare.com").rstrip("/")
 API_KEY = os.getenv("FOXY_API_KEY", "FoxyApisgbrXlv").strip()
 
 # API key is sent using the supported header formats. Query auth is also
