@@ -132,8 +132,6 @@ def stream_markup_timer(_, chat_id, played, dur):
             InlineKeyboardButton(text="", callback_data=f"ADMIN Resume|{chat_id}", style=auto_color(), icon_custom_emoji_id=EMOJI_BOLT),
             InlineKeyboardButton(text="", callback_data=f"ADMIN Pause|{chat_id}", style=auto_color(), icon_custom_emoji_id=EMOJI_SNOW),
             InlineKeyboardButton(text="", callback_data=f"ADMIN Replay|{chat_id}", style=auto_color(), icon_custom_emoji_id=EMOJI_SPARKLE),
-        ],
-        [
             InlineKeyboardButton(text="", callback_data=f"ADMIN Skip|{chat_id}", style=auto_color(), icon_custom_emoji_id=EMOJI_FIRE),
             InlineKeyboardButton(text="", callback_data=f"ADMIN Stop|{chat_id}", style=auto_color(), icon_custom_emoji_id=EMOJI_SKULL),
         ],
@@ -162,8 +160,6 @@ def stream_markup(_, chat_id):
             InlineKeyboardButton(text="", callback_data=f"ADMIN Resume|{chat_id}", style=auto_color(), icon_custom_emoji_id=EMOJI_BOLT),
             InlineKeyboardButton(text="", callback_data=f"ADMIN Pause|{chat_id}", style=auto_color(), icon_custom_emoji_id=EMOJI_SNOW),
             InlineKeyboardButton(text="", callback_data=f"ADMIN Replay|{chat_id}", style=auto_color(), icon_custom_emoji_id=EMOJI_SPARKLE),
-        ],
-        [
             InlineKeyboardButton(text="", callback_data=f"ADMIN Skip|{chat_id}", style=auto_color(), icon_custom_emoji_id=EMOJI_FIRE),
             InlineKeyboardButton(text="", callback_data=f"ADMIN Stop|{chat_id}", style=auto_color(), icon_custom_emoji_id=EMOJI_SKULL),
         ],
