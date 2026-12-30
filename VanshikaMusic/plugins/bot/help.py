@@ -71,17 +71,16 @@ async def helper_private(
         )
 
 
-
-
-@app.on_callback_query(filters.regex(r"^help_page\s") & ~BANNED_USERS)
+@app.on_callback_query(filters.regex(r"^help_page:") & ~BANNED_USERS)
 @languageCB
 async def help_page_cb(client, CallbackQuery, _):
     try:
         await CallbackQuery.answer()
     except Exception:
         pass
+
     try:
-        _, page, start_flag = CallbackQuery.data.split()
+        _, page, start_flag = CallbackQuery.data.split(":")
         page = int(page)
         start = bool(int(start_flag))
     except (ValueError, TypeError):
