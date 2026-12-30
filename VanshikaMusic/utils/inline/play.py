@@ -109,7 +109,7 @@ def _player_control_buttons(_, chat_id):
     return [
         [
             InlineKeyboardButton(
-                text="🔁 TAP TO ON AUTOPLAY: ✅" if enabled else "🔁 TAP TO ON AUTOPLAY: ❌",
+                text="AUTO: ON" if enabled else "AUTO: OFF",
                 callback_data=f"autoplay_toggle|{chat_id}",
                 style=ButtonStyle.SUCCESS if enabled else ButtonStyle.DANGER,
                 icon_custom_emoji_id=EMOJI_ON if enabled else EMOJI_OFF,
@@ -123,7 +123,7 @@ def _player_control_buttons(_, chat_id):
                 icon_custom_emoji_id=EMOJI_SNOW,
             ),
             InlineKeyboardButton(
-                text="ADD IT",
+                text="+",
                 callback_data="GetQueued v|player",
                 style=ButtonStyle.SUCCESS,
                 icon_custom_emoji_id=EMOJI_MUSIC,
