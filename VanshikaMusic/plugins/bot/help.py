@@ -71,6 +71,30 @@ async def helper_private(
         )
 
 
+
+
+@app.on_callback_query(filters.regex(r"^help_page\s") & ~BANNED_USERS)
+@languageCB
+async def help_page_cb(client, CallbackQuery, _):
+    try:
+        await CallbackQuery.answer()
+    except Exception:
+        pass
+    try:
+        _, page, start_flag = CallbackQuery.data.split()
+        page = int(page)
+        start = bool(int(start_flag))
+    except (ValueError, TypeError):
+        return
+
+    keyboard = help_pannel(_, start, page)
+    await _safe_edit(
+        CallbackQuery,
+        _["help_1"].format(SUPPORT_GROUP),
+        reply_markup=keyboard,
+    )
+
+
 @app.on_message(filters.command(["help"]) & filters.group & ~BANNED_USERS)
 @LanguageStart
 async def help_com_group(client, message: Message, _):
