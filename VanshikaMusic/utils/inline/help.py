@@ -91,13 +91,13 @@ def help_pannel(_, START: Union[bool, int] = None, PAGE: int = 1):
         [
             _btn(
                 text="Previous",
-                emoji_id="4904862405902730286",
+                emoji_id="5258236805890710909",
                 callback_data=f"help_page:{1 if page == 2 else 1}:{start_flag}",
                 style=ButtonStyle.SUCCESS,
             ),
             _btn(
                 text="Next",
-                emoji_id="5116380246626534280",
+                emoji_id="5260450573768990626",
                 callback_data=f"help_page:{2 if page == 1 else 2}:{start_flag}",
                 style=ButtonStyle.SUCCESS,
             ),
