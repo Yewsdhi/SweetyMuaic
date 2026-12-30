@@ -58,7 +58,7 @@ def get_autoplay_cache(chat_id: int) -> bool:
 def autoplay_inline_button(chat_id: int) -> InlineKeyboardButton:
     enabled = get_autoplay_cache(chat_id)
     return InlineKeyboardButton(
-        text=" ᴀᴜᴛᴏᴘʟᴀʏ : ᴏɴ" if enabled else " ᴀᴜᴛᴏᴘʟᴀʏ : ᴏꜰꜰ",
+        text="AUTO ON" if enabled else "AUTO OFF",
         callback_data=f"autoplay_toggle|{chat_id}",
         style=ButtonStyle.SUCCESS if enabled else ButtonStyle.DANGER,
         icon_custom_emoji_id=EMOJI_ON if enabled else EMOJI_OFF,
@@ -96,7 +96,7 @@ def track_markup(_, videoid, user_id, channel, fplay):
 def pause_resume_inline_button(chat_id: int, is_paused: bool = False) -> InlineKeyboardButton:
     """Compatibility helper used by admin callback modules."""
     return InlineKeyboardButton(
-        text="▶  RESUME" if is_paused else "Ⅱ  PAUSE",
+        text="▶" if is_paused else "Ⅱ",
         callback_data=f"ADMIN Resume|{chat_id}" if is_paused else f"ADMIN Pause|{chat_id}",
         style=ButtonStyle.SUCCESS if is_paused else ButtonStyle.PRIMARY,
         icon_custom_emoji_id=EMOJI_ON if is_paused else EMOJI_SNOW,
@@ -109,19 +109,19 @@ def _player_control_buttons(_, chat_id):
         [autoplay_inline_button(chat_id)],
         [
             InlineKeyboardButton(
-                text="Ⅱ  PAUSE",
+                text="Ⅱ",
                 callback_data=f"ADMIN Pause|{chat_id}",
                 style=ButtonStyle.PRIMARY,
                 icon_custom_emoji_id=EMOJI_SNOW,
             ),
             InlineKeyboardButton(
-                text="＋  ADD IT",
+                text="+",
                 callback_data="GetQueued v|player",
                 style=ButtonStyle.SUCCESS,
                 icon_custom_emoji_id=EMOJI_MUSIC,
             ),
             InlineKeyboardButton(
-                text="▶▶  SKIP",
+                text="▶▶",
                 callback_data=f"ADMIN Skip|{chat_id}",
                 style=ButtonStyle.PRIMARY,
                 icon_custom_emoji_id=EMOJI_FIRE,
