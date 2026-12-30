@@ -93,6 +93,16 @@ def track_markup(_, videoid, user_id, channel, fplay):
     return buttons
 
 
+def pause_resume_inline_button(chat_id: int, is_paused: bool = False) -> InlineKeyboardButton:
+    """Compatibility helper used by admin callback modules."""
+    return InlineKeyboardButton(
+        text="▶  RESUME" if is_paused else "Ⅱ  PAUSE",
+        callback_data=f"ADMIN Resume|{chat_id}" if is_paused else f"ADMIN Pause|{chat_id}",
+        style=ButtonStyle.SUCCESS if is_paused else ButtonStyle.PRIMARY,
+        icon_custom_emoji_id=EMOJI_ON if is_paused else EMOJI_SNOW,
+    )
+
+
 def _player_control_buttons(_, chat_id):
     """Compact player controls matching the requested three-button layout."""
     return [
