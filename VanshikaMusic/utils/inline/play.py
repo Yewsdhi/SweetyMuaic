@@ -104,15 +104,14 @@ def pause_resume_inline_button(chat_id: int, is_paused: bool = False) -> InlineK
 
 
 def _player_control_buttons(_, chat_id):
-    """Player layout matching the requested screenshot."""
+    """Minimal-width player keyboard with the existing callback actions."""
     enabled = get_autoplay_cache(chat_id)
     return [
         [
             InlineKeyboardButton(
-                text="AUTO: ON" if enabled else "AUTO: OFF",
+                text="AUTO ✓" if enabled else "AUTO ✕",
                 callback_data=f"autoplay_toggle|{chat_id}",
                 style=ButtonStyle.SUCCESS if enabled else ButtonStyle.DANGER,
-                icon_custom_emoji_id=EMOJI_ON if enabled else EMOJI_OFF,
             )
         ],
         [
@@ -120,19 +119,16 @@ def _player_control_buttons(_, chat_id):
                 text="Ⅱ",
                 callback_data=f"ADMIN Pause|{chat_id}",
                 style=ButtonStyle.PRIMARY,
-                icon_custom_emoji_id=EMOJI_SNOW,
             ),
             InlineKeyboardButton(
                 text="+",
                 callback_data="GetQueued v|player",
                 style=ButtonStyle.SUCCESS,
-                icon_custom_emoji_id=EMOJI_MUSIC,
             ),
             InlineKeyboardButton(
                 text="▶▶",
                 callback_data=f"ADMIN Skip|{chat_id}",
                 style=ButtonStyle.PRIMARY,
-                icon_custom_emoji_id=EMOJI_FIRE,
             ),
         ],
     ]
