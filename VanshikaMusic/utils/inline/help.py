@@ -35,7 +35,7 @@ def _btn(text, emoji_id=None, **kwargs):
     return InlineKeyboardButton(text=text, **kwargs)
 
 
-def help_pannel(_, START: Union[bool, int] = None):
+def help_pannel(_, START: Union[bool, int] = None, PAGE: int = 1):
     first = [
         _btn(
             text=_["CLOSE_BUTTON"],
@@ -53,112 +53,63 @@ def help_pannel(_, START: Union[bool, int] = None):
         ),
     ]
     mark = second if START else first
-    upl = InlineKeyboardMarkup(
+
+    # Keep the existing 15 help categories, split across exactly two pages.
+    help_buttons = [
+        ("H_B_1", "5116116063188157350", "hb1"),
+        ("H_B_2", "5084979757905347540", "hb2"),
+        ("H_B_3", "5116380246626534280", "hb3"),
+        ("H_B_4", "5116151848855667552", "hb4"),
+        ("H_B_5", "5125286720308249351", "hb5"),
+        ("H_B_6", "5118744200921219799", "hb6"),
+        ("H_B_7", "5116309444090661129", "hb7"),
+        ("H_B_8", "5134438483867206614", "hb8"),
+        ("H_B_9", "4904936030232117798", "hb9"),
+        ("H_B_10", "5121007227779416740", "hb10"),
+        ("H_B_11", "5172447776205702031", "hb11"),
+        ("H_B_12", "5084613633418199991", "hb12"),
+        ("H_B_13", "5085022089103016925", "hb13"),
+        ("H_B_14", "5222472119295684375", "hb14"),
+        ("H_B_15", "5116414868357907335", "hb15"),
+    ]
+
+    page = 2 if PAGE == 2 else 1
+    selected = help_buttons[:9] if page == 1 else help_buttons[9:]
+    rows = []
+    for index in range(0, len(selected), 3):
+        row = []
+        for key, emoji_id, callback in selected[index:index + 3]:
+            row.append(
+                _btn(
+                    text=_[key],
+                    emoji_id=emoji_id,
+                    callback_data=f"help_callback {callback}",
+                    style=auto_color(),
+                )
+            )
+        rows.append(row)
+
+    # Keep both navigation buttons visible on both pages; edge buttons stay
+    # on the current page rather than opening an invalid page.
+    previous_page = 1 if page == 1 else 1
+    next_page = 2 if page == 1 else 2
+    start_flag = 1 if START else 0
+    rows.append(
         [
-            [
-                _btn(
-                    text=_["H_B_1"],
-                    emoji_id="5116116063188157350",
-                    callback_data="help_callback hb1",
-                    style=auto_color(),
-                ),
-                _btn(
-                    text=_["H_B_2"],
-                    emoji_id="5084979757905347540",
-                    callback_data="help_callback hb2",
-                    style=auto_color(),
-                ),
-                _btn(
-                    text=_["H_B_3"],
-                    emoji_id="5116380246626534280",
-                    callback_data="help_callback hb3",
-                    style=auto_color(),
-                ),
-            ],
-            [
-                _btn(
-                    text=_["H_B_4"],
-                    emoji_id="5116151848855667552",
-                    callback_data="help_callback hb4",
-                    style=auto_color(),
-                ),
-                _btn(
-                    text=_["H_B_5"],
-                    emoji_id="5125286720308249351",
-                    callback_data="help_callback hb5",
-                    style=auto_color(),
-                ),
-                _btn(
-                    text=_["H_B_6"],
-                    emoji_id="5118744200921219799",
-                    callback_data="help_callback hb6",
-                    style=auto_color(),
-                ),
-            ],
-            [
-                _btn(
-                    text=_["H_B_7"],
-                    emoji_id="5116309444090661129",
-                    callback_data="help_callback hb7",
-                    style=auto_color(),
-                ),
-                _btn(
-                    text=_["H_B_8"],
-                    emoji_id="5134438483867206614",
-                    callback_data="help_callback hb8",
-                    style=auto_color(),
-                ),
-                _btn(
-                    text=_["H_B_9"],
-                    emoji_id="4904936030232117798",
-                    callback_data="help_callback hb9",
-                    style=auto_color(),
-                ),
-            ],
-            [
-                _btn(
-                    text=_["H_B_10"],
-                    emoji_id="5121007227779416740",
-                    callback_data="help_callback hb10",
-                    style=auto_color(),
-                ),
-                _btn(
-                    text=_["H_B_11"],
-                    emoji_id="5172447776205702031",
-                    callback_data="help_callback hb11",
-                    style=auto_color(),
-                ),
-                _btn(
-                    text=_["H_B_12"],
-                    emoji_id="5084613633418199991",
-                    callback_data="help_callback hb12",
-                    style=auto_color(),
-                ),
-            ],
-            [
-                _btn(
-                    text=_["H_B_13"],
-                    emoji_id="5085022089103016925",
-                    callback_data="help_callback hb13",
-                    style=auto_color(),
-                ),
-                _btn(
-                    text=_["H_B_14"],
-                    emoji_id="5222472119295684375",
-                    callback_data="help_callback hb14",
-                    style=auto_color(),
-                ),
-                _btn(
-                    text=_["H_B_15"],
-                    emoji_id="5116414868357907335",
-                    callback_data="help_callback hb15",
-                    style=auto_color(),
-                ),
-            ],
-            mark,
+            _btn(
+                text="Previous",
+                callback_data=f"help_page {previous_page} {start_flag}",
+                style=ButtonStyle.SUCCESS,
+            ),
+            _btn(
+                text="Next",
+                callback_data=f"help_page {next_page} {start_flag}",
+                style=ButtonStyle.SUCCESS,
+            ),
         ]
     )
-    return upl
+    rows.append(mark)
+    return InlineKeyboardMarkup(rows)
 
 
 def help_back_markup(_):
