@@ -40,7 +40,7 @@ from VanshikaMusic.utils.database import (
 from VanshikaMusic.utils.decorators.language import languageCB
 from VanshikaMusic.utils.formatters import seconds_to_min
 from VanshikaMusic.utils.inline import close_markup, stream_markup, stream_markup_timer
-from VanshikaMusic.utils.inline.play import AUTOPLAY_CACHE
+from VanshikaMusic.utils.inline.play import AUTOPLAY_CACHE, pause_resume_inline_button
 from VanshikaMusic.utils.stream.autoclear import auto_clean
 from config import (
     BANNED_USERS,
@@ -56,6 +56,28 @@ from strings import get_string
 
 checker = {}
 upvoters = {}
+
+
+async def _update_pause_resume_markup(message, chat_id: int, playing: bool):
+    if not message or not message.reply_markup or not message.reply_markup.inline_keyboard:
+        return
+    rows = []
+    changed = False
+    for row in message.reply_markup.inline_keyboard:
+        new_row = []
+        for btn in row:
+            cb = btn.callback_data or ""
+            if cb.startswith("ADMIN Pause|") or cb.startswith("ADMIN Resume|"):
+                new_row.append(pause_resume_inline_button(chat_id, playing=playing))
+                changed = True
+            else:
+                new_row.append(btn)
+        rows.append(new_row)
+    if changed:
+        try:
+            await message.edit_reply_markup(reply_markup=InlineKeyboardMarkup(rows))
+        except Exception:
+            pass
 
 
 async def _safe_edit_cb(CallbackQuery, text, reply_markup=None):
@@ -359,6 +381,7 @@ async def del_back_playlist(client, CallbackQuery, _):
         await CallbackQuery.answer()
         await music_off(chat_id)
         await Vanshika.pause_stream(chat_id)
+        await _update_pause_resume_markup(CallbackQuery.message, chat_id, playing=False)
         await CallbackQuery.message.reply_text(
             _["admin_2"].format(mention), reply_markup=close_markup(_)
         )
@@ -368,6 +391,7 @@ async def del_back_playlist(client, CallbackQuery, _):
         await CallbackQuery.answer()
         await music_on(chat_id)
         await Vanshika.resume_stream(chat_id)
+        await _update_pause_resume_markup(CallbackQuery.message, chat_id, playing=True)
         await CallbackQuery.message.reply_text(
             _["admin_4"].format(mention), reply_markup=close_markup(_)
         )
