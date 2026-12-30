@@ -76,7 +76,7 @@ def get_autoplay_cache(chat_id: int) -> bool:
 def autoplay_inline_button(chat_id: int) -> InlineKeyboardButton:
     enabled = get_autoplay_cache(chat_id)
     return InlineKeyboardButton(
-        text="ᴀᴜᴛᴏᴘʟᴀʏ : ᴏɴ" if enabled else "ᴛᴀᴘ ᴛᴏ ᴏɴ ᴀᴜᴛᴏᴘʟᴀʏ",
+        text="AᴜᴛᴏPʟᴀʏ : Oɴ" if enabled else "Tᴀᴘ Tᴏ Oɴ AᴜᴛᴏPʟᴀʏ",
         callback_data=f"autoplay_toggle|{chat_id}",
         style=ButtonStyle.SUCCESS if enabled else ButtonStyle.DANGER,
         icon_custom_emoji_id=EMOJI_ON if enabled else EMOJI_OFF,
@@ -164,7 +164,7 @@ def stream_markup_timer(_, chat_id, played, dur):
         [
             pause_resume_inline_button(chat_id),
             InlineKeyboardButton(
-                text="ᴀᴅᴅ ɪᴛ",
+                text="Aᴅᴅ ɪᴛ",
                 url=_bot_add_url(),
                 style=ButtonStyle.DEFAULT,
                 icon_custom_emoji_id=EMOJI_ADD,
@@ -188,7 +188,7 @@ def stream_markup(_, chat_id):
         [
             pause_resume_inline_button(chat_id),
             InlineKeyboardButton(
-                text="ᴀᴅᴅ ɪᴛ",
+                text="Aᴅᴅ ɪᴛ",
                 url=_bot_add_url(),
                 style=ButtonStyle.DEFAULT,
                 icon_custom_emoji_id=EMOJI_ADD,
