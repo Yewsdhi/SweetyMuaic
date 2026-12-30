@@ -36,25 +36,22 @@ def _btn(text, emoji_id=None, **kwargs):
 
 
 def help_pannel(_, START: Union[bool, int] = None, PAGE: int = 1):
-    first = [
+    close_or_back = (
         _btn(
+            text=_["BACK_BUTTON"],
+            emoji_id="4904862405902730286",
+            callback_data="settings_back_helper",
+            style=auto_color(),
+        )
+        if START
+        else _btn(
             text=_["CLOSE_BUTTON"],
             emoji_id="5122933683820430249",
             callback_data="close",
             style=ButtonStyle.DANGER,
         )
-    ]
-    second = [
-        _btn(
-            text=_["BACK_BUTTON"],
-            emoji_id="4904862405902730286",
-            callback_data="settingsback_helper",
-            style=auto_color(),
-        ),
-    ]
-    mark = second if START else first
+    )
 
-    # Keep the existing 15 help categories, split across exactly two pages.
     help_buttons = [
         ("H_B_1", "5116116063188157350", "hb1"),
         ("H_B_2", "5084979757905347540", "hb2"),
@@ -72,7 +69,6 @@ def help_pannel(_, START: Union[bool, int] = None, PAGE: int = 1):
         ("H_B_14", "5222472119295684375", "hb14"),
         ("H_B_15", "5116414868357907335", "hb15"),
     ]
-
     page = 2 if PAGE == 2 else 1
     selected = help_buttons[:9] if page == 1 else help_buttons[9:]
     rows = []
@@ -89,26 +85,25 @@ def help_pannel(_, START: Union[bool, int] = None, PAGE: int = 1):
             )
         rows.append(row)
 
-    # Keep both navigation buttons visible on both pages; edge buttons stay
-    # on the current page rather than opening an invalid page.
-    previous_page = 1 if page == 1 else 1
-    next_page = 2 if page == 1 else 2
     start_flag = 1 if START else 0
+    # Use premium custom emoji icons on both navigation buttons.
     rows.append(
         [
             _btn(
                 text="Previous",
-                callback_data=f"help_page {previous_page} {start_flag}",
+                emoji_id="4904862405902730286",
+                callback_data=f"help_page:{1 if page == 2 else 1}:{start_flag}",
                 style=ButtonStyle.SUCCESS,
             ),
             _btn(
                 text="Next",
-                callback_data=f"help_page {next_page} {start_flag}",
+                emoji_id="5116380246626534280",
+                callback_data=f"help_page:{2 if page == 1 else 2}:{start_flag}",
                 style=ButtonStyle.SUCCESS,
             ),
         ]
     )
-    rows.append(mark)
+    rows.append([close_or_back])
     return InlineKeyboardMarkup(rows)
 
 
