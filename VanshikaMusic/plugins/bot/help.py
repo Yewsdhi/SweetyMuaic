@@ -80,9 +80,11 @@ async def help_page_cb(client, CallbackQuery, _):
         pass
 
     try:
-        _, page, start_flag = CallbackQuery.data.split(":")
-        page = int(page)
-        start = bool(int(start_flag))
+        callback_prefix, page_value, start_flag_value = CallbackQuery.data.split(":")
+        if callback_prefix != "help_page":
+            return
+        page = int(page_value)
+        start = bool(int(start_flag_value))
     except (ValueError, TypeError):
         return
 
