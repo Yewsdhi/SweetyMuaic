@@ -30,15 +30,15 @@ COLOR_STYLES = [
 
 # Premium Custom Emoji IDs
 EMOJI_MINUSE = 5447155993286832278  # ➖
-EMOJI_PLUS = 5447224884562263112    # ➕
+EMOJI_PLUS = 5409132617750555920    # ➕
 EMOJI_ON = 5219899949281453881      # ✅
 EMOJI_OFF = 5222400230133081714     # 💔
 EMOJI_MUSIC = 5222472119295684375   # 🎶
 EMOJI_MIC = 5258500422393415126     # 🎤
 EMOJI_SPARKLE = 5807767434643382465 # ✨
-EMOJI_FIRE = 5354815888639942120    # 🔥
-EMOJI_BOLT = 5357578119546951062    # ⚡
-EMOJI_SNOW = 5357382994887728300    # ❄️
+EMOJI_FIRE = 5260450573768990626    # 🔥
+EMOJI_BOLT = 5409331062419502443    # ⚡
+EMOJI_SNOW = 5408916593780470262    # ❄️
 EMOJI_SKULL = 5807842691060341877   # 💀
 EMOJI_BOOM = 5219901967916084166    # 💥
 
@@ -46,7 +46,7 @@ EMOJI_BOOM = 5219901967916084166    # 💥
 EMOJI_PAUSE = EMOJI_SNOW
 EMOJI_RESUME = EMOJI_BOLT
 EMOJI_SKIP = EMOJI_FIRE
-# EMOJI_ADD = EMOJI_PLUS
+EMOJI_ADD = EMOJI_PLUS
 
 AUTOPLAY_CACHE = {}
 
@@ -164,9 +164,10 @@ def stream_markup_timer(_, chat_id, played, dur):
         [
             pause_resume_inline_button(chat_id),
             InlineKeyboardButton(
-                text="Aᴅᴅ ɪᴛ",
+                text="Aᴅᴅ",
                 url=_bot_add_url(),
-                style=ButtonStyle.SUCCESS,
+                style=ButtonStyle.DEFAULT,
+                icon_custom_emoji_id=EMOJI_ADD,
             ),
             InlineKeyboardButton(
                 text="",
@@ -187,9 +188,10 @@ def stream_markup(_, chat_id):
         [
             pause_resume_inline_button(chat_id),
             InlineKeyboardButton(
-                text="Aᴅᴅ ɪᴛ",
+                text="Aᴅᴅ",
                 url=_bot_add_url(),
-                style=ButtonStyle.SUCCESS,
+                style=ButtonStyle.DEFAULT,
+                icon_custom_emoji_id=EMOJI_ADD,
             ),
             InlineKeyboardButton(
                 text="",
