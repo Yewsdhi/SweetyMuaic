@@ -104,30 +104,38 @@ def pause_resume_inline_button(chat_id: int, is_paused: bool = False) -> InlineK
 
 
 def _player_control_buttons(_, chat_id):
-    """Extra-compact single-row player controls."""
+    """Player layout matching the requested screenshot."""
     enabled = get_autoplay_cache(chat_id)
-    return [[
-        InlineKeyboardButton(
-            text="A✓" if enabled else "A✕",
-            callback_data=f"autoplay_toggle|{chat_id}",
-            style=ButtonStyle.SUCCESS if enabled else ButtonStyle.DANGER,
-        ),
-        InlineKeyboardButton(
-            text="Ⅱ",
-            callback_data=f"ADMIN Pause|{chat_id}",
-            style=ButtonStyle.PRIMARY,
-        ),
-        InlineKeyboardButton(
-            text="+",
-            callback_data="GetQueued v|player",
-            style=ButtonStyle.SUCCESS,
-        ),
-        InlineKeyboardButton(
-            text="▶▶",
-            callback_data=f"ADMIN Skip|{chat_id}",
-            style=ButtonStyle.PRIMARY,
-        ),
-    ]]
+    return [
+        [
+            InlineKeyboardButton(
+                text="🔁 TAP TO ON AUTOPLAY: ✅" if enabled else "🔁 TAP TO ON AUTOPLAY: ❌",
+                callback_data=f"autoplay_toggle|{chat_id}",
+                style=ButtonStyle.SUCCESS if enabled else ButtonStyle.DANGER,
+                icon_custom_emoji_id=EMOJI_ON if enabled else EMOJI_OFF,
+            )
+        ],
+        [
+            InlineKeyboardButton(
+                text="Ⅱ",
+                callback_data=f"ADMIN Pause|{chat_id}",
+                style=ButtonStyle.PRIMARY,
+                icon_custom_emoji_id=EMOJI_SNOW,
+            ),
+            InlineKeyboardButton(
+                text="ADD IT",
+                callback_data="GetQueued v|player",
+                style=ButtonStyle.SUCCESS,
+                icon_custom_emoji_id=EMOJI_MUSIC,
+            ),
+            InlineKeyboardButton(
+                text="▶▶",
+                callback_data=f"ADMIN Skip|{chat_id}",
+                style=ButtonStyle.PRIMARY,
+                icon_custom_emoji_id=EMOJI_FIRE,
+            ),
+        ],
+    ]
 
 
 def stream_markup_timer(_, chat_id, played, dur):
