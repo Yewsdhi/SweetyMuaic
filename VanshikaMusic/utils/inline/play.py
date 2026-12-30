@@ -29,40 +29,22 @@ COLOR_STYLES = [
 ]
 
 # Premium Custom Emoji IDs
-EMOJI_MINUSE = 5447155993286832278  # ➖
-EMOJI_PLUS = 5447224884562263112    # ➕
-EMOJI_ON = 5219899949281453881      # ✅
-EMOJI_OFF = 5222400230133081714     # 💔
-EMOJI_MUSIC = 5222472119295684375   # 🎶
-EMOJI_MIC = 5258500422393415126     # 🎤
-EMOJI_SPARKLE = 5807767434643382465 # ✨
-EMOJI_FIRE = 5807822289965684750    # 🔥
-EMOJI_BOLT = 5807414083388971488    # ⚡
-EMOJI_SNOW = 5807945302124012062    # ❄️
-EMOJI_SKULL = 5807842691060341877   # 💀
-EMOJI_BOOM = 5219901967916084166    # 💥
-
-# Player button aliases (apne custom Pause / Resume / Skip emoji IDs yahan change kar sakte ho)
-EMOJI_PAUSE = EMOJI_SNOW
-EMOJI_RESUME = EMOJI_BOLT
-EMOJI_SKIP = EMOJI_FIRE
-EMOJI_ADD = EMOJI_PLUS
+EMOJI_ON = 5219899949281453881       # ✅
+EMOJI_OFF = 5222400230133081714      # 💔
+EMOJI_MUSIC = 5222472119295684375    # 🎶
+EMOJI_MIC = 5258500422393415126      # 🎤
+EMOJI_SPARKLE = 5222108309795908493  # ✨
+EMOJI_FIRE = 5222148368955877900     # 🔥
+EMOJI_BOLT = 5219943216781995020     # ⚡
+EMOJI_SNOW = 5219672809936006424     # ❄️
+EMOJI_SKULL = 5357592447557848986    # 💀
+EMOJI_BOOM = 5219901967916084166     # 💥
 
 AUTOPLAY_CACHE = {}
 
 
 def auto_color():
     return random.choice(COLOR_STYLES)
-
-
-def _bot_add_url() -> str:
-    from VanshikaMusic import app
-    return f"https://t.me/{app.username}?startgroup=true"
-
-
-def _is_playing(chat_id: int) -> bool:
-    from VanshikaMusic.utils.database import pause
-    return bool(pause.get(int(chat_id), True))
 
 
 def set_autoplay_cache(chat_id: int, enabled: bool):
@@ -76,23 +58,10 @@ def get_autoplay_cache(chat_id: int) -> bool:
 def autoplay_inline_button(chat_id: int) -> InlineKeyboardButton:
     enabled = get_autoplay_cache(chat_id)
     return InlineKeyboardButton(
-        text="ᴀᴜᴛᴏᴘʟᴀʏ : ᴏɴ" if enabled else "ᴛᴀᴘ ᴛᴏ ᴏɴ ᴀᴜᴛᴏᴘʟᴀʏ",
+        text=" ᴀᴜᴛᴏᴘʟᴀʏ : ᴏɴ" if enabled else " ᴀᴜᴛᴏᴘʟᴀʏ : ᴏꜰꜰ",
         callback_data=f"autoplay_toggle|{chat_id}",
         style=ButtonStyle.SUCCESS if enabled else ButtonStyle.DANGER,
         icon_custom_emoji_id=EMOJI_ON if enabled else EMOJI_OFF,
-    )
-
-
-def pause_resume_inline_button(
-    chat_id: int, playing: bool = None
-) -> InlineKeyboardButton:
-    if playing is None:
-        playing = _is_playing(chat_id)
-    return InlineKeyboardButton(
-        text="",
-        callback_data=f"ADMIN Pause|{chat_id}" if playing else f"ADMIN Resume|{chat_id}",
-        style=ButtonStyle.DEFAULT,
-        icon_custom_emoji_id=EMOJI_PAUSE if playing else EMOJI_RESUME,
     )
 
 
@@ -124,84 +93,56 @@ def track_markup(_, videoid, user_id, channel, fplay):
     return buttons
 
 
+def _player_control_buttons(_, chat_id):
+    """Compact player controls matching the requested three-button layout."""
+    return [
+        [autoplay_inline_button(chat_id)],
+        [
+            InlineKeyboardButton(
+                text="Ⅱ  PAUSE",
+                callback_data=f"ADMIN Pause|{chat_id}",
+                style=ButtonStyle.PRIMARY,
+                icon_custom_emoji_id=EMOJI_SNOW,
+            ),
+            InlineKeyboardButton(
+                text="＋  ADD IT",
+                callback_data="GetQueued v|player",
+                style=ButtonStyle.SUCCESS,
+                icon_custom_emoji_id=EMOJI_MUSIC,
+            ),
+            InlineKeyboardButton(
+                text="▶▶  SKIP",
+                callback_data=f"ADMIN Skip|{chat_id}",
+                style=ButtonStyle.PRIMARY,
+                icon_custom_emoji_id=EMOJI_FIRE,
+            ),
+        ],
+    ]
+
+
 def stream_markup_timer(_, chat_id, played, dur):
     played_sec = time_to_seconds(played)
     duration_sec = time_to_seconds(dur) or 1
-    percentage = (played_sec / duration_sec) * 100
-    umm = math.floor(percentage)
-    if umm <= 10:
-        bar = "●—————————"
-    elif 10 < umm < 20:
-        bar = "—●————————"
-    elif 20 <= umm < 30:
-        bar = "——●———————"
-    elif 30 <= umm < 40:
-        bar = "———●——————"
-    elif 40 <= umm < 50:
-        bar = "————●—————"
-    elif 50 <= umm < 60:
-        bar = "—————●————"
-    elif 60 <= umm < 70:
-        bar = "——————●———"
-    elif 70 <= umm < 80:
-        bar = "———————●——"
-    elif 80 <= umm < 95:
-        bar = "————————●—"
-    else:
-        bar = "—————————●"
-
+    percentage = math.floor((played_sec / duration_sec) * 100)
+    percentage = max(0, min(100, percentage))
+    position = min(9, percentage // 10)
+    bar = "—" * position + "♬" + "—" * (9 - position)
     buttons = [
         [
             InlineKeyboardButton(
                 text=f"{played} {bar} {dur}",
                 callback_data="GetTimer",
                 style=ButtonStyle.DEFAULT,
+                icon_custom_emoji_id=EMOJI_MUSIC,
             )
         ],
-        [
-            autoplay_inline_button(chat_id),
-        ],
-        [
-            pause_resume_inline_button(chat_id),
-            InlineKeyboardButton(
-                text="ᴀᴅᴅ ɪᴛ",
-                url=_bot_add_url(),
-                style=ButtonStyle.DEFAULT,
-                icon_custom_emoji_id=EMOJI_ADD,
-            ),
-            InlineKeyboardButton(
-                text="",
-                callback_data=f"ADMIN Skip|{chat_id}",
-                style=ButtonStyle.DEFAULT,
-                icon_custom_emoji_id=EMOJI_SKIP,
-            ),
-        ],
+        *_player_control_buttons(_, chat_id),
     ]
     return buttons
 
 
 def stream_markup(_, chat_id):
-    buttons = [
-        [
-            autoplay_inline_button(chat_id),
-        ],
-        [
-            pause_resume_inline_button(chat_id),
-            InlineKeyboardButton(
-                text="ᴀᴅᴅ ɪᴛ",
-                url=_bot_add_url(),
-                style=ButtonStyle.DEFAULT,
-                icon_custom_emoji_id=EMOJI_ADD,
-            ),
-            InlineKeyboardButton(
-                text="",
-                callback_data=f"ADMIN Skip|{chat_id}",
-                style=ButtonStyle.DEFAULT,
-                icon_custom_emoji_id=EMOJI_SKIP,
-            ),
-        ],
-    ]
-    return buttons
+    return _player_control_buttons(_, chat_id)
 
 
 def playlist_markup(_, videoid, user_id, ptype, channel, fplay):
