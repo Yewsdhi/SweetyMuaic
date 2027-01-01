@@ -18,11 +18,10 @@ from pyrogram import filters, types
 from pyrogram.types import InlineKeyboardMarkup, Message
 
 from VanshikaMusic import app
-from VanshikaMusic.utils import bot_sys_stats, help_pannel
+from VanshikaMusic.utils import help_pannel
 from VanshikaMusic.utils.database import get_lang
 from VanshikaMusic.utils.decorators.language import LanguageStart, languageCB
 from VanshikaMusic.utils.inline.help import help_back_markup, private_help_panel
-from VanshikaMusic.utils.inline import private_panel
 from config import BANNED_USERS, START_IMG_URL, SUPPORT_GROUP
 from strings import get_string, helpers
 
@@ -72,27 +71,6 @@ async def helper_private(
         )
 
 
-@app.on_callback_query(filters.regex(r"^help_home$") & ~BANNED_USERS)
-@languageCB
-async def help_home_cb(client, CallbackQuery, _):
-    try:
-        await CallbackQuery.answer()
-    except Exception:
-        pass
-
-    UP, CPU, RAM, DISK = await bot_sys_stats()
-    caption = _["start_2"].format(
-        CallbackQuery.from_user.mention,
-        app.mention,
-        UP,
-        DISK,
-        CPU,
-        RAM,
-    )
-    keyboard = InlineKeyboardMarkup(private_panel(_))
-    await _safe_edit(CallbackQuery, caption, reply_markup=keyboard)
-
-
 @app.on_callback_query(filters.regex(r"^help_page:") & ~BANNED_USERS)
 @languageCB
 async def help_page_cb(client, CallbackQuery, _):
@@ -102,9 +80,11 @@ async def help_page_cb(client, CallbackQuery, _):
         pass
 
     try:
-        _, page, start_flag = CallbackQuery.data.split(":")
-        page = int(page)
-        start = bool(int(start_flag))
+        callback_name, page_value, start_flag_value = CallbackQuery.data.split(":")
+        if callback_name != "help_page":
+            return
+        page = int(page_value)
+        start = bool(int(start_flag_value))
     except (ValueError, TypeError):
         return
 
