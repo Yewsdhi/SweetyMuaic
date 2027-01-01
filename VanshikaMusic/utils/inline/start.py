@@ -99,7 +99,29 @@ def start_panel(_):
     return buttons
 
 
-def private_panel(_):
+def private_panel(_, use_owner_url: bool = False, owner_fallback_url: bool = False):
+    if owner_fallback_url or not getattr(config, "OWNER_ID", None):
+        owner_btn = _btn(
+            text=_["S_B_5"],
+            emoji_id=_pick(_OWNER_EMOJIS),
+            url=config.SUPPORT_GROUP,
+            style=auto_color(),
+        )
+    elif use_owner_url:
+        owner_btn = _btn(
+            text=_["S_B_5"],
+            emoji_id=_pick(_OWNER_EMOJIS),
+            url=f"tg://user?id={config.OWNER_ID}",
+            style=auto_color(),
+        )
+    else:
+        owner_btn = _btn(
+            text=_["S_B_5"],
+            emoji_id=_pick(_OWNER_EMOJIS),
+            user_id=config.OWNER_ID,
+            style=auto_color(),
+        )
+
     buttons = [
         [
             _btn(
@@ -110,12 +132,7 @@ def private_panel(_):
             )
         ],
         [
-            _btn(
-                text=_["S_B_5"],
-                emoji_id=_pick(_OWNER_EMOJIS),
-                user_id=config.OWNER_ID,
-                style=auto_color(),
-            ),
+            owner_btn,
             _btn(
                 text=_["S_B_2"],
                 emoji_id=_pick(_SUPPORT_EMOJIS),
