@@ -83,27 +83,90 @@ async def settings_cb(client, CallbackQuery, _):
     )
 
 
-@app.on_callback_query(filters.regex("settingsback_helper") & ~BANNED_USERS)
+async def _edit_home_message(
+    cb: CallbackQuery, text: str, reply_markup: InlineKeyboardMarkup
+):
+    msg = cb.message
+    is_media = bool(
+        msg
+        and (
+            msg.photo
+            or msg.video
+            or msg.animation
+            or msg.document
+            or msg.audio
+            or msg.voice
+        )
+    )
+    if is_media:
+        try:
+            return await cb.edit_message_caption(text, reply_markup=reply_markup)
+        except MessageNotModified:
+            return
+        except Exception:
+            try:
+                return await cb.edit_message_text(text, reply_markup=reply_markup)
+            except MessageNotModified:
+                return
+    else:
+        try:
+            return await cb.edit_message_text(text, reply_markup=reply_markup)
+        except MessageNotModified:
+            return
+        except Exception:
+            try:
+                return await cb.edit_message_caption(text, reply_markup=reply_markup)
+            except MessageNotModified:
+                return
+
+
+@app.on_callback_query(filters.regex(r"^settingsback_helper$") & ~BANNED_USERS)
 @languageCB
 async def settings_back_markup(client, CallbackQuery: CallbackQuery, _):
     try:
         await CallbackQuery.answer()
-    except:
+    except Exception:
         pass
+    if not CallbackQuery.message:
+        return
     if CallbackQuery.message.chat.type == ChatType.PRIVATE:
-        await app.resolve_peer(OWNER_ID)
-        OWNER = OWNER_ID
-        buttons = private_panel(_)
+        owner_resolved = False
+        if OWNER_ID:
+            try:
+                await app.resolve_peer(OWNER_ID)
+                owner_resolved = True
+            except Exception:
+                owner_resolved = False
         UP, CPU, RAM, DISK = await bot_sys_stats()
-        return await CallbackQuery.edit_message_text(
-            _["start_2"].format(CallbackQuery.from_user.mention, app.mention, UP, DISK, CPU, RAM),
-            reply_markup=InlineKeyboardMarkup(buttons),
+        home_text = _["start_2"].format(
+            CallbackQuery.from_user.mention, app.mention, UP, DISK, CPU, RAM
         )
+        buttons = private_panel(_, use_owner_url=not owner_resolved)
+        try:
+            return await _edit_home_message(
+                CallbackQuery, home_text, InlineKeyboardMarkup(buttons)
+            )
+        except Exception:
+            if owner_resolved:
+                try:
+                    buttons = private_panel(_, use_owner_url=True)
+                    return await _edit_home_message(
+                        CallbackQuery, home_text, InlineKeyboardMarkup(buttons)
+                    )
+                except Exception:
+                    pass
+            buttons = private_panel(_, owner_fallback_url=True)
+            return await _edit_home_message(
+                CallbackQuery, home_text, InlineKeyboardMarkup(buttons)
+            )
     else:
         buttons = setting_markup(_)
-        return await CallbackQuery.edit_message_reply_markup(
-            reply_markup=InlineKeyboardMarkup(buttons)
-        )
+        try:
+            return await CallbackQuery.edit_message_reply_markup(
+                reply_markup=InlineKeyboardMarkup(buttons)
+            )
+        except MessageNotModified:
+            return
 
 
 @app.on_callback_query(
