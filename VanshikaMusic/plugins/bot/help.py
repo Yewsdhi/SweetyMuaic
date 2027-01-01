@@ -15,6 +15,7 @@
 from typing import Union
 
 from pyrogram import filters, types
+from pyrogram.errors import MessageNotModified
 from pyrogram.types import InlineKeyboardMarkup, Message
 
 from VanshikaMusic import app
@@ -27,17 +28,49 @@ from strings import get_string, helpers
 
 
 async def _safe_edit(cb: types.CallbackQuery, text: str, reply_markup=None):
-    try:
-        await cb.edit_message_text(text, reply_markup=reply_markup)
-    except Exception:
+    msg = cb.message
+    is_media = bool(
+        msg
+        and (
+            msg.photo
+            or msg.video
+            or msg.animation
+            or msg.document
+            or msg.audio
+            or msg.voice
+        )
+    )
+    if is_media:
         try:
-            await cb.edit_message_caption(text, reply_markup=reply_markup)
+            return await cb.edit_message_caption(text, reply_markup=reply_markup)
+        except MessageNotModified:
+            return
         except Exception:
-            pass
+            try:
+                return await cb.edit_message_text(text, reply_markup=reply_markup)
+            except Exception:
+                return
+    else:
+        try:
+            return await cb.edit_message_text(text, reply_markup=reply_markup)
+        except MessageNotModified:
+            return
+        except Exception:
+            try:
+                return await cb.edit_message_caption(text, reply_markup=reply_markup)
+            except Exception:
+                return
+
+
+def _safe_get_string(language: str):
+    try:
+        return get_string(language)
+    except Exception:
+        return get_string("en")
 
 
 @app.on_message(filters.command(["help"]) & filters.private & ~BANNED_USERS)
-@app.on_callback_query(filters.regex("settings_back_helper") & ~BANNED_USERS)
+@app.on_callback_query(filters.regex(r"^settings_back_helper$") & ~BANNED_USERS)
 async def helper_private(
     client: app, update: Union[types.Message, types.CallbackQuery]
 ):
@@ -47,9 +80,11 @@ async def helper_private(
             await update.answer()
         except Exception:
             pass
+        if not update.message:
+            return
         chat_id = update.message.chat.id
         language = await get_lang(chat_id)
-        _ = get_string(language)
+        _ = _safe_get_string(language)
         keyboard = help_pannel(_, True)
         await _safe_edit(
             update,
@@ -62,7 +97,7 @@ async def helper_private(
         except Exception:
             pass
         language = await get_lang(update.chat.id)
-        _ = get_string(language)
+        _ = _safe_get_string(language)
         keyboard = help_pannel(_)
         await update.reply_photo(
             photo=START_IMG_URL,
@@ -113,7 +148,10 @@ async def helper_cb(client, CallbackQuery, _):
         await CallbackQuery.answer()
     except Exception:
         pass
-    cb = CallbackQuery.data.strip().split(None, 1)[1]
+    parts = CallbackQuery.data.strip().split(None, 1)
+    if len(parts) < 2:
+        return
+    cb = parts[1]
     keyboard = help_back_markup(_)
     if cb == "hb16":
         text = helpers.HELP_16.format(app.name)
