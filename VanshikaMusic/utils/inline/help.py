@@ -40,7 +40,7 @@ def help_pannel(_, START: Union[bool, int] = None, PAGE: int = 1):
         _btn(
             text=_["BACK_BUTTON"],
             emoji_id="4904862405902730286",
-            callback_data="settings_back_helper",
+            callback_data="settingsback_helper",
             style=auto_color(),
         )
         if START
